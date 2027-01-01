@@ -18,7 +18,7 @@ remplacé tout seul par le numéro de la version et sa date.
 Le lien de téléchargement habituel ne change pas :
 https://github.com/misterwhite44/iptv_smart/releases/download/latest/Zynora.apk
 
-## Prochaine version
+## 0.1.79 — 01/01/2027
 - Profil > Langue : l'appli peut s'afficher en anglais, français, espagnol ou
   portugais. Le choix est gardé au redémarrage. Tant que rien n'est choisi,
   l'appli suit la langue du téléphone (anglais si elle n'est pas proposée).
