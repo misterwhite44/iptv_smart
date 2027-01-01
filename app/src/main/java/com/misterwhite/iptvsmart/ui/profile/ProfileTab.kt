@@ -20,11 +20,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -33,6 +36,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,11 +53,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.misterwhite.iptvsmart.AppLanguage
+import com.misterwhite.iptvsmart.AppLocale
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.player.SubtitlePrefs
 import com.misterwhite.iptvsmart.BuildConfig
 import com.misterwhite.iptvsmart.data.CatalogRepository
@@ -71,6 +80,7 @@ import com.misterwhite.iptvsmart.ui.main.LibraryState
 import com.misterwhite.iptvsmart.ui.main.MainActions
 import com.misterwhite.iptvsmart.ui.premium.LocalPremium
 import com.misterwhite.iptvsmart.ui.premium.PremiumDialog
+import com.misterwhite.iptvsmart.ui.premium.findActivity
 import com.misterwhite.iptvsmart.ui.theme.IptvColors
 import java.text.DateFormat
 import java.util.Date
@@ -108,14 +118,14 @@ fun ProfileTab(
         item(key = "header") { Header(viewModel.username, viewModel.server) }
 
         item(key = "account") {
-            Section("Mon abonnement") {
+            Section(tr(R.string.my_subscription)) {
                 when (val s = account) {
                     AccountState.Loading -> Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = IptvColors.Accent, modifier = Modifier.size(28.dp))
                     }
                     is AccountState.Error -> Column {
                         Text(s.message, color = MaterialTheme.colorScheme.error)
-                        TextButton(onClick = viewModel::refreshAccount) { Text("Réessayer") }
+                        TextButton(onClick = viewModel::refreshAccount) { Text(tr(R.string.retry)) }
                     }
                     is AccountState.Ready -> AccountDetails(s.account)
                 }
@@ -129,22 +139,22 @@ fun ProfileTab(
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                StatTile("Films vus", library.history.count { it.kind == MediaKind.MOVIE }, Modifier.weight(1f))
-                StatTile("Épisodes", library.history.count { it.kind == MediaKind.EPISODE }, Modifier.weight(1f))
-                StatTile("Chaînes", library.history.count { it.kind == MediaKind.LIVE }, Modifier.weight(1f))
+                StatTile(tr(R.string.movies_watched), library.history.count { it.kind == MediaKind.MOVIE }, Modifier.weight(1f))
+                StatTile(tr(R.string.episodes), library.history.count { it.kind == MediaKind.EPISODE }, Modifier.weight(1f))
+                StatTile(tr(R.string.channels), library.history.count { it.kind == MediaKind.LIVE }, Modifier.weight(1f))
             }
         }
 
         item(key = "myList") {
             if (myList.isEmpty()) {
-                Section("Ma liste") {
+                Section(tr(R.string.my_list)) {
                     Text(
-                        "Ajoute des films et des séries avec « Ajouter à ma liste » sur leur fiche.",
+                        tr(R.string.my_list_empty),
                         color = IptvColors.TextSecondary,
                     )
                 }
             } else {
-                ContentRow("Ma liste (${myList.size})", myList, key = { it.key }) { fav ->
+                ContentRow(tr(R.string.my_list_count, myList.size), myList, key = { it.key }) { fav ->
                     PosterCard(fav.title, fav.image, onClick = {
                         if (fav.kind == MediaKind.SERIES) actions.openSeries(fav.contentId) else actions.openMovie(fav.contentId)
                     })
@@ -159,12 +169,12 @@ fun ProfileTab(
                     .padding(start = 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Historique", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(tr(R.string.history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (library.history.isNotEmpty()) {
                     TextButton(onClick = { confirmClear = true }) {
                         Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Effacer")
+                        Text(tr(R.string.clear))
                     }
                 }
             }
@@ -172,7 +182,7 @@ fun ProfileTab(
         if (watched.isEmpty()) {
             item(key = "historyEmpty") {
                 Text(
-                    "Les films et épisodes que tu regardes apparaîtront ici.",
+                    tr(R.string.history_empty),
                     color = IptvColors.TextSecondary,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
@@ -183,15 +193,35 @@ fun ProfileTab(
             }
         }
 
+        item(key = "language") {
+            val activity = LocalContext.current.findActivity()
+            var choosing by remember { mutableStateOf(false) }
+            Section(tr(R.string.language)) {
+                ActionRow(Icons.Filled.Language, AppLocale.language.label, { choosing = true })
+            }
+            if (choosing) {
+                LanguageDialog(
+                    onSelect = {
+                        choosing = false
+                        if (it != AppLocale.language) {
+                            AppLocale.choose(it)
+                            activity?.recreate()
+                        }
+                    },
+                    onDismiss = { choosing = false },
+                )
+            }
+        }
+
         item(key = "playback") {
             val context = LocalContext.current
             var autoFrench by remember { mutableStateOf(SubtitlePrefs.autoFrench(context)) }
-            Section("Lecture") {
+            Section(tr(R.string.playback)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Sous-titres français automatiques", style = MaterialTheme.typography.titleMedium)
+                        Text(tr(R.string.auto_french_subtitles), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Sur les films et séries en VO, active les sous-titres français du fichier quand il en a.",
+                            tr(R.string.auto_french_subtitles_hint),
                             color = IptvColors.TextSecondary,
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -209,44 +239,44 @@ fun ProfileTab(
         }
 
         item(key = "catalog") {
-            Section("Catalogue") {
-                InfoRow("Chaînes en direct", content.live.items.size.toString())
-                InfoRow("Films", content.movies.items.size.toString())
-                InfoRow("Séries", content.series.items.size.toString())
+            Section(tr(R.string.catalog)) {
+                InfoRow(tr(R.string.live_channels), content.live.items.size.toString())
+                InfoRow(tr(R.string.movies), content.movies.items.size.toString())
+                InfoRow(tr(R.string.series), content.series.items.size.toString())
                 Spacer(Modifier.height(4.dp))
-                ActionRow(Icons.Filled.Refresh, "Actualiser le catalogue", onRefreshCatalog)
+                ActionRow(Icons.Filled.Refresh, tr(R.string.refresh_catalog), onRefreshCatalog)
             }
         }
 
         item(key = "logout") {
             Section(null) {
-                ActionRow(Icons.AutoMirrored.Filled.Logout, "Changer de fournisseur", { confirmLogout = true })
+                ActionRow(Icons.AutoMirrored.Filled.Logout, tr(R.string.change_provider), { confirmLogout = true })
             }
         }
 
         item(key = "premium") {
             Section("Zynora Premium") {
                 InfoRow(
-                    "Statut",
+                    tr(R.string.status),
                     when (premiumSource) {
-                        PremiumSource.VIP -> "Actif (offert)"
-                        PremiumSource.PLAY -> "Actif"
-                        PremiumSource.NONE, null -> "Gratuit"
+                        PremiumSource.VIP -> tr(R.string.active_gift)
+                        PremiumSource.PLAY -> tr(R.string.active)
+                        PremiumSource.NONE, null -> tr(R.string.free)
                     },
                 )
                 if (premiumSource == PremiumSource.PLAY) {
                     activePurchase?.let { purchase ->
-                        InfoRow("Formule", if (purchase.plan == PremiumPlan.LIFETIME) "À vie" else "Mensuelle")
+                        InfoRow(tr(R.string.plan), if (purchase.plan == PremiumPlan.LIFETIME) tr(R.string.plan_lifetime) else tr(R.string.plan_monthly))
                         if (purchase.plan == PremiumPlan.MONTHLY) {
                             InfoRow(
-                                "Renouvellement",
-                                if (purchase.autoRenewing) "Automatique chaque mois" else "Résilié : actif jusqu'à la fin du mois payé",
+                                tr(R.string.renewal),
+                                if (purchase.autoRenewing) tr(R.string.renewal_auto) else tr(R.string.renewal_cancelled),
                             )
                         }
-                        InfoRow("Depuis le", DateFormat.getDateInstance(DateFormat.LONG).format(Date(purchase.purchaseTime)))
+                        InfoRow(tr(R.string.since), DateFormat.getDateInstance(DateFormat.LONG, AppLocale.locale).format(Date(purchase.purchaseTime)))
                         if (purchase.plan == PremiumPlan.MONTHLY) {
                             Spacer(Modifier.height(4.dp))
-                            ActionRow(Icons.Filled.Settings, "Gérer mon abonnement", {
+                            ActionRow(Icons.Filled.Settings, tr(R.string.manage_subscription), {
                                 uriHandler.openUri(
                                     "https://play.google.com/store/account/subscriptions" +
                                         "?sku=${PremiumPlan.MONTHLY.productId}&package=${BuildConfig.APPLICATION_ID}"
@@ -257,21 +287,21 @@ fun ProfileTab(
                 }
                 if (premiumSource == PremiumSource.NONE) {
                     Spacer(Modifier.height(4.dp))
-                    ActionRow(Icons.Filled.WorkspacePremium, "Passer à Premium", { showPremium = true }, IptvColors.AccentBright)
+                    ActionRow(Icons.Filled.WorkspacePremium, tr(R.string.go_premium), { showPremium = true }, IptvColors.AccentBright)
                 }
             }
         }
 
         viewModel.accountEmail?.let { email ->
             item(key = "zynoraAccount") {
-                Section("Mon compte Zynora") {
-                    InfoRow("Compte", email)
+                Section(tr(R.string.my_zynora_account)) {
+                    InfoRow(tr(R.string.account), email)
                     Spacer(Modifier.height(4.dp))
-                    ActionRow(Icons.AutoMirrored.Filled.Logout, "Se déconnecter", { confirmSignOut = true }, IptvColors.Error)
+                    ActionRow(Icons.AutoMirrored.Filled.Logout, tr(R.string.sign_out), { confirmSignOut = true }, IptvColors.Error)
                     if (accountBusy) {
                         CircularProgressIndicator(color = IptvColors.Accent, modifier = Modifier.size(28.dp).padding(4.dp))
                     } else {
-                        ActionRow(Icons.Filled.DeleteOutline, "Supprimer mon compte", { confirmDelete = true }, IptvColors.Error)
+                        ActionRow(Icons.Filled.DeleteOutline, tr(R.string.delete_my_account), { confirmDelete = true }, IptvColors.Error)
                     }
                     accountError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -280,7 +310,7 @@ fun ProfileTab(
 
         item(key = "legal") {
             Section(null) {
-                ActionRow(Icons.Filled.Policy, "Politique de confidentialité", { uriHandler.openUri(Legal.PRIVACY_POLICY_URL) })
+                ActionRow(Icons.Filled.Policy, tr(R.string.privacy_policy), { uriHandler.openUri(Legal.PRIVACY_POLICY_URL) })
             }
         }
 
@@ -297,9 +327,9 @@ fun ProfileTab(
 
     if (confirmLogout) {
         ConfirmDialog(
-            title = "Changer de fournisseur ?",
-            text = "Ton service et ton historique seront effacés de ce téléphone et de ton compte. Ta liste est conservée.",
-            confirm = "Continuer",
+            title = tr(R.string.change_provider_title),
+            text = tr(R.string.change_provider_text),
+            confirm = tr(R.string.continue_action),
             onConfirm = {
                 confirmLogout = false
                 viewModel.changeProvider()
@@ -311,9 +341,9 @@ fun ProfileTab(
     if (showPremium) PremiumDialog(onDismiss = { showPremium = false })
     if (confirmSignOut) {
         ConfirmDialog(
-            title = "Se déconnecter ?",
-            text = "Tout sera effacé de ce téléphone. Ton service, ton historique et ta liste restent sur ton compte et reviendront à la prochaine connexion.",
-            confirm = "Se déconnecter",
+            title = tr(R.string.sign_out_title),
+            text = tr(R.string.sign_out_text),
+            confirm = tr(R.string.sign_out),
             onConfirm = {
                 confirmSignOut = false
                 viewModel.signOutAccount(onDone = onLoggedOut)
@@ -323,9 +353,9 @@ fun ProfileTab(
     }
     if (confirmDelete) {
         ConfirmDialog(
-            title = "Supprimer ton compte ?",
-            text = "Ton compte Zynora et toutes ses données seront supprimés définitivement.",
-            confirm = "Supprimer",
+            title = tr(R.string.delete_account_title),
+            text = tr(R.string.delete_account_text),
+            confirm = tr(R.string.delete),
             onConfirm = {
                 confirmDelete = false
                 viewModel.deleteAccount(onDeleted = onLoggedOut)
@@ -335,9 +365,9 @@ fun ProfileTab(
     }
     if (confirmClear) {
         ConfirmDialog(
-            title = "Effacer l'historique ?",
-            text = "« En cours » sera vidé. Ta liste est conservée.",
-            confirm = "Effacer",
+            title = tr(R.string.clear_history_title),
+            text = tr(R.string.clear_history_text),
+            confirm = tr(R.string.clear),
             onConfirm = {
                 confirmClear = false
                 viewModel.clearHistory()
@@ -373,7 +403,7 @@ private fun Header(username: String, server: String) {
                 )
             }
             Spacer(Modifier.height(12.dp))
-            Text(username.ifBlank { "Mon profil" }, style = MaterialTheme.typography.headlineSmall)
+            Text(username.ifBlank { tr(R.string.my_profile) }, style = MaterialTheme.typography.headlineSmall)
             Text(
                 server.removePrefix("http://").removePrefix("https://"),
                 color = IptvColors.TextSecondary,
@@ -389,11 +419,11 @@ private fun Header(username: String, server: String) {
 private fun AccountDetails(account: AccountInfo) {
     val active = account.status.equals("Active", ignoreCase = true)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Statut", color = IptvColors.TextSecondary, modifier = Modifier.weight(1f))
+        Text(tr(R.string.status), color = IptvColors.TextSecondary, modifier = Modifier.weight(1f))
         Text(
             when {
-                active && account.isTrial -> "Actif (essai)"
-                active -> "Actif"
+                active && account.isTrial -> tr(R.string.active_trial)
+                active -> tr(R.string.active)
                 else -> account.status
             },
             color = if (active) Color(0xFF4ADE80) else IptvColors.Error,
@@ -406,16 +436,16 @@ private fun AccountDetails(account: AccountInfo) {
     Spacer(Modifier.height(6.dp))
     val expiry = account.expiresAtMillis
     InfoRow(
-        "Expire le",
-        expiry?.let { DateFormat.getDateInstance(DateFormat.LONG).format(Date(it)) } ?: "Illimité",
+        tr(R.string.expires_on),
+        expiry?.let { DateFormat.getDateInstance(DateFormat.LONG, AppLocale.locale).format(Date(it)) } ?: tr(R.string.unlimited),
     )
     if (expiry != null) {
         val days = TimeUnit.MILLISECONDS.toDays(expiry - System.currentTimeMillis())
-        InfoRow("Jours restants", if (days >= 0) days.toString() else "Expiré")
+        InfoRow(tr(R.string.days_left), if (days >= 0) days.toString() else tr(R.string.expired))
     }
     if (account.maxConnections != null) {
         InfoRow(
-            "Connexions",
+            tr(R.string.connections),
             account.activeConnections?.let { "$it / ${account.maxConnections}" } ?: "${account.maxConnections} max",
         )
     }
@@ -476,7 +506,7 @@ private fun HistoryRow(entry: WatchEntry, onClick: () -> Unit, onLongClick: () -
                 Text(it, color = IptvColors.TextSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(
-                if (entry.isFinished) "Terminé" else DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(entry.updatedAt)),
+                if (entry.isFinished) tr(R.string.finished) else DateFormat.getDateInstance(DateFormat.MEDIUM, AppLocale.locale).format(Date(entry.updatedAt)),
                 color = IptvColors.TextSecondary,
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -509,6 +539,35 @@ private fun ActionRow(icon: ImageVector, label: String, onClick: () -> Unit, col
 }
 
 @Composable
+private fun LanguageDialog(onSelect: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr(R.string.language)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                AppLanguage.entries.forEach { language ->
+                    val selected = language == AppLocale.language
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .selectable(selected, role = Role.RadioButton, onClick = { onSelect(language) })
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(language.label, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel)) } },
+        containerColor = IptvColors.Surface,
+    )
+}
+
+@Composable
 private fun ConfirmDialog(
     title: String,
     text: String,
@@ -521,7 +580,7 @@ private fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel)) } },
         containerColor = IptvColors.Surface,
     )
 }

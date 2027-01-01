@@ -1,6 +1,8 @@
 package com.misterwhite.iptvsmart.player
 
 import android.content.Context
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -53,8 +55,8 @@ object ExternalSubtitles {
     /** Message à afficher quand la recherche n'aboutit pas. */
     fun message(result: Result): String? = when (result) {
         is Result.Found -> null
-        Result.NotFound -> "Pas de sous-titres français trouvés pour ce titre."
-        Result.QuotaExceeded -> "Limite de téléchargements de sous-titres atteinte pour aujourd'hui. Réessaie demain."
+        Result.NotFound -> tr(R.string.subs_not_found)
+        Result.QuotaExceeded -> tr(R.string.subs_quota)
         is Result.Failed -> result.message
     }
 
@@ -72,8 +74,8 @@ object ExternalSubtitles {
                 return Result.Found(it)
             }
         }
-        val http = client ?: return Result.Failed("Sous-titres indisponibles.")
-        if (!isAvailable) return Result.Failed("Sous-titres externes non configurés.")
+        val http = client ?: return Result.Failed(tr(R.string.subs_unavailable))
+        if (!isAvailable) return Result.Failed(tr(R.string.subs_not_configured))
         return try {
             val fileId = findFile(http, search) ?: return Result.NotFound
             when (val link = downloadLink(http, fileId)) {
@@ -86,9 +88,9 @@ object ExternalSubtitles {
                 }
             }
         } catch (e: ApiException) {
-            Result.Failed(e.message ?: "Erreur OpenSubtitles.")
+            Result.Failed(e.message ?: tr(R.string.subs_error_generic))
         } catch (e: Exception) {
-            Result.Failed("Impossible de joindre OpenSubtitles. Vérifie ta connexion.")
+            Result.Failed(tr(R.string.subs_unreachable))
         }
     }
 
@@ -172,11 +174,11 @@ object ExternalSubtitles {
             if (response.code == 406 || response.code == 429) return null
             val text = response.body?.string().orEmpty()
             if (!response.isSuccessful) throw ApiException(errorMessage(response.code))
-            val root = json.parseToJsonElement(text) as? JsonObject ?: throw ApiException("Réponse OpenSubtitles illisible.")
+            val root = json.parseToJsonElement(text) as? JsonObject ?: throw ApiException(tr(R.string.subs_bad_response))
             val remaining = (root["remaining"] as? JsonPrimitive)?.intOrNull
             val link = (root["link"] as? JsonPrimitive)?.content?.takeIf { it.startsWith("http") }
             if (link == null && remaining != null && remaining <= 0) return null
-            return link ?: throw ApiException("OpenSubtitles n'a pas donné de lien de téléchargement.")
+            return link ?: throw ApiException(tr(R.string.subs_no_link))
         }
     }
 
@@ -195,9 +197,9 @@ object ExternalSubtitles {
     }
 
     private fun errorMessage(code: Int) = when (code) {
-        401, 403 -> "La clé OpenSubtitles est refusée."
-        429 -> "OpenSubtitles est saturé, réessaie dans un moment."
-        else -> "Erreur OpenSubtitles ($code)."
+        401, 403 -> tr(R.string.subs_key_refused)
+        429 -> tr(R.string.subs_busy)
+        else -> tr(R.string.subs_error, code)
     }
 
     private class ApiException(message: String) : Exception(message)

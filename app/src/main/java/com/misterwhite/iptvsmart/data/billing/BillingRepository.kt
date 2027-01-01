@@ -1,5 +1,7 @@
 package com.misterwhite.iptvsmart.data.billing
 
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import android.app.Activity
 import android.content.Context
 import android.util.Log
@@ -92,7 +94,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
             BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(params.build())).build(),
         )
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-            _error.value = "Achat impossible pour le moment (${result.responseCode})."
+            _error.value = tr(R.string.purchase_impossible, result.responseCode)
         }
     }
 
@@ -101,7 +103,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
             BillingClient.BillingResponseCode.OK -> scope.launch { purchases.orEmpty().forEach { handle(it) } }
             BillingClient.BillingResponseCode.USER_CANCELED -> Unit
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> refresh()
-            else -> _error.value = "L'achat n'a pas abouti (${result.responseCode})."
+            else -> _error.value = tr(R.string.purchase_failed, result.responseCode)
         }
     }
 

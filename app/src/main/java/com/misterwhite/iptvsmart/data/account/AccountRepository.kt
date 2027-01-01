@@ -1,5 +1,7 @@
 package com.misterwhite.iptvsmart.data.account
 
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -79,7 +81,7 @@ class AccountRepository(private val context: Context) {
 
     /** « Continuer avec Google » : le compte Google du téléphone, en un tap. */
     suspend fun signInWithGoogle(activityContext: Context) = guarded {
-        val clientId = webClientId() ?: throw AccountException("Connexion Google non configurée.")
+        val clientId = webClientId() ?: throw AccountException(tr(R.string.google_not_configured))
         val request = GetCredentialRequest.Builder()
             .addCredentialOption(GetSignInWithGoogleOption.Builder(clientId).build())
             .build()
@@ -88,12 +90,12 @@ class AccountRepository(private val context: Context) {
         } catch (e: GetCredentialCancellationException) {
             return@guarded
         } catch (e: NoCredentialException) {
-            throw AccountException("Aucun compte Google sur ce téléphone.")
+            throw AccountException(tr(R.string.google_no_account))
         } catch (e: GetCredentialException) {
-            throw AccountException("Connexion Google impossible : ${e.message}")
+            throw AccountException(tr(R.string.google_failed, e.message.orEmpty()))
         }
         if (credential !is CustomCredential || credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-            throw AccountException("Réponse Google inattendue.")
+            throw AccountException(tr(R.string.google_unexpected))
         }
         val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
         val result = requireAuth().signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
@@ -183,8 +185,8 @@ class AccountRepository(private val context: Context) {
         return if (id != 0) context.getString(id) else null
     }
 
-    private fun requireAuth() = auth ?: throw AccountException("Les comptes ne sont pas configurés dans cette version.")
-    private fun requireDb() = db ?: throw AccountException("Les comptes ne sont pas configurés dans cette version.")
+    private fun requireAuth() = auth ?: throw AccountException(tr(R.string.accounts_unavailable))
+    private fun requireDb() = db ?: throw AccountException(tr(R.string.accounts_unavailable))
 
     private suspend fun guarded(block: suspend () -> Unit) {
         try {
@@ -192,19 +194,19 @@ class AccountRepository(private val context: Context) {
         } catch (e: AccountException) {
             throw e
         } catch (e: Exception) {
-            throw AccountException(frenchMessage(e))
+            throw AccountException(userMessage(e))
         }
     }
 
-    private fun frenchMessage(e: Exception): String = when (e) {
-        is FirebaseAuthWeakPasswordException -> "Mot de passe trop faible : 6 caractères minimum."
-        is FirebaseAuthUserCollisionException -> "Un compte existe déjà avec cette adresse."
-        is FirebaseAuthInvalidUserException -> "Aucun compte avec cette adresse."
-        is FirebaseAuthInvalidCredentialsException -> "Adresse ou mot de passe incorrect."
-        is FirebaseAuthRecentLoginRequiredException -> "Par sécurité, reconnecte-toi puis réessaie."
-        is FirebaseNetworkException -> "Pas de connexion Internet."
-        is FirebaseAuthException -> "Erreur de compte : ${e.errorCode}"
-        else -> "Erreur inattendue : ${e.message}"
+    private fun userMessage(e: Exception): String = when (e) {
+        is FirebaseAuthWeakPasswordException -> tr(R.string.weak_password)
+        is FirebaseAuthUserCollisionException -> tr(R.string.account_exists)
+        is FirebaseAuthInvalidUserException -> tr(R.string.account_unknown)
+        is FirebaseAuthInvalidCredentialsException -> tr(R.string.wrong_email_password)
+        is FirebaseAuthRecentLoginRequiredException -> tr(R.string.recent_login_required)
+        is FirebaseNetworkException -> tr(R.string.no_internet)
+        is FirebaseAuthException -> tr(R.string.account_error, e.errorCode)
+        else -> tr(R.string.error_unexpected, e.message.orEmpty())
     }
 
     private fun FirebaseUser.toAccountUser() = AccountUser(uid, email, displayName)

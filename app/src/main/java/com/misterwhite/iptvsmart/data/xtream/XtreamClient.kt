@@ -1,5 +1,7 @@
 package com.misterwhite.iptvsmart.data.xtream
 
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
@@ -41,10 +43,10 @@ class XtreamClient(private val http: OkHttpClient) {
         if (!status.equals("Active", ignoreCase = true)) {
             throw XtreamException(
                 when (status.lowercase()) {
-                    "expired" -> "Ton abonnement a expiré."
-                    "banned" -> "Ce compte a été bloqué par le fournisseur."
-                    "disabled" -> "Ce compte est désactivé."
-                    else -> "Compte inactif (statut : $status)."
+                    "expired" -> tr(R.string.sub_expired)
+                    "banned" -> tr(R.string.sub_banned)
+                    "disabled" -> tr(R.string.sub_disabled)
+                    else -> tr(R.string.sub_inactive, status)
                 }
             )
         }
@@ -68,7 +70,7 @@ class XtreamClient(private val http: OkHttpClient) {
         else streamList(credentials, "get_live_streams", LIVE_FIELDS) { f ->
             LiveChannel(
                 id = f["stream_id"] ?: return@streamList null,
-                name = f["name"] ?: "Chaîne",
+                name = f["name"] ?: tr(R.string.channel_one),
                 logo = f["stream_icon"],
                 categoryId = f["category_id"],
                 epgChannelId = f["epg_channel_id"],
@@ -80,7 +82,7 @@ class XtreamClient(private val http: OkHttpClient) {
         else streamList(credentials, "get_vod_streams", MOVIE_FIELDS) { f ->
             Movie(
                 id = f["stream_id"] ?: return@streamList null,
-                name = f["name"] ?: "Film",
+                name = f["name"] ?: tr(R.string.movie_one),
                 poster = f["stream_icon"],
                 rating = f["rating"]?.toDoubleOrNull()?.takeIf { it > 0 },
                 addedAt = f["added"]?.toLongOrNull() ?: 0L,
@@ -94,7 +96,7 @@ class XtreamClient(private val http: OkHttpClient) {
         else streamList(credentials, "get_series", SERIES_FIELDS) { f ->
             Series(
                 id = f["series_id"] ?: return@streamList null,
-                name = f["name"] ?: "Série",
+                name = f["name"] ?: tr(R.string.series_one),
                 cover = f["cover"],
                 backdrop = f["backdrop_path"],
                 plot = f["plot"],
@@ -145,7 +147,7 @@ class XtreamClient(private val http: OkHttpClient) {
                     id = e.str("id") ?: return@mapNotNull null,
                     season = e.int("season") ?: key?.toIntOrNull() ?: 1,
                     number = e.int("episode_num") ?: 0,
-                    title = e.str("title") ?: "Épisode",
+                    title = e.str("title") ?: tr(R.string.episode_one),
                     extension = e.str("container_extension") ?: "mp4",
                     image = epInfo?.str("movie_image") ?: epInfo?.str("cover_big"),
                     plot = epInfo?.str("plot"),
@@ -201,7 +203,7 @@ class XtreamClient(private val http: OkHttpClient) {
     /** Titre sans ponctuation, ou null s'il est trop générique (« Épisode 3 ») pour comparer. */
     private fun Episode.normalizedTitle(): String? {
         val t = title.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
-        return t.takeUnless { it.isEmpty() || Regex("(é|e)pisode( \\d+)?").matches(it) }
+        return t.takeUnless { it.isEmpty() || Regex("(é|e)pis(ode|odio|ódio)( \\d+)?").matches(it) }
     }
 
     private fun Episode.normalizedPlot(): String? =
@@ -225,7 +227,7 @@ class XtreamClient(private val http: OkHttpClient) {
         }
         return request(credentials, action).objects().mapNotNull { obj ->
             val id = obj.str("category_id") ?: return@mapNotNull null
-            Category(id = id, name = obj.str("category_name") ?: "Sans nom")
+            Category(id = id, name = obj.str("category_name") ?: tr(R.string.no_name))
         }
     }
 
@@ -338,7 +340,7 @@ class XtreamClient(private val http: OkHttpClient) {
                 is Attempt.Busy -> {
                     attempt++
                     if (attempt > MAX_BUSY_RETRIES) {
-                        throw XtreamException("Le serveur est surchargé (erreur 429). Réessaie dans quelques secondes.")
+                        throw XtreamException(tr(R.string.server_busy))
                     }
                     delay(result.retryAfterMs ?: (BUSY_BASE_DELAY_MS shl (attempt - 1)))
                 }
@@ -365,7 +367,7 @@ class XtreamClient(private val http: OkHttpClient) {
                     response.code == 401 || response.code == 403 ->
                         throw XtreamException(BAD_CREDENTIALS)
                     !response.isSuccessful ->
-                        throw XtreamException("Le serveur a répondu avec une erreur (${response.code}).")
+                        throw XtreamException(tr(R.string.server_error, response.code))
                 }
                 val body = response.body ?: throw XtreamException(UNEXPECTED)
                 try {
@@ -377,7 +379,7 @@ class XtreamClient(private val http: OkHttpClient) {
                 } catch (e: IOException) {
                     throw e
                 } catch (e: OutOfMemoryError) {
-                    throw XtreamException("Le catalogue est trop gros pour la mémoire du téléphone.", e)
+                    throw XtreamException(tr(R.string.catalog_too_big), e)
                 } catch (e: Exception) {
                     throw XtreamException(UNEXPECTED, e)
                 }
@@ -385,13 +387,13 @@ class XtreamClient(private val http: OkHttpClient) {
         } catch (e: XtreamException) {
             throw e
         } catch (e: UnknownHostException) {
-            throw XtreamException("Serveur introuvable. Vérifie l'URL et ta connexion.", e)
+            throw XtreamException(tr(R.string.server_not_found), e)
         } catch (e: SocketTimeoutException) {
-            throw XtreamException("Le serveur ne répond pas. Réessaie dans un instant.", e)
+            throw XtreamException(tr(R.string.server_timeout), e)
         } catch (e: SSLException) {
-            throw XtreamException("Connexion sécurisée impossible. Essaie avec http:// au lieu de https://.", e)
+            throw XtreamException(tr(R.string.server_ssl), e)
         } catch (e: IOException) {
-            throw XtreamException("Impossible de joindre le serveur. Vérifie l'URL et ta connexion.", e)
+            throw XtreamException(tr(R.string.server_unreachable), e)
         }
     }
 
@@ -401,7 +403,7 @@ class XtreamClient(private val http: OkHttpClient) {
         params: Map<String, String>,
     ): HttpUrl {
         val base = credentials.serverUrl.toHttpUrlOrNull()
-            ?: throw XtreamException("L'URL du serveur n'est pas valide.")
+            ?: throw XtreamException(tr(R.string.server_url_invalid))
         return base.newBuilder()
             .addPathSegment("player_api.php")
             .addQueryParameter("username", credentials.username)
@@ -428,9 +430,8 @@ class XtreamClient(private val http: OkHttpClient) {
             "rating", "last_modified", "category_id",
         )
 
-        private const val BAD_CREDENTIALS = "Identifiant ou mot de passe incorrect."
-        private const val UNEXPECTED =
-            "Réponse inattendue du serveur. Vérifie que l'URL est bien celle de ton fournisseur Xtream."
+        private val BAD_CREDENTIALS get() = tr(R.string.bad_credentials)
+        private val UNEXPECTED get() = tr(R.string.server_unexpected)
 
         /**
          * Nettoie l'URL saisie : ajoute http:// si besoin et retire ce qui suit

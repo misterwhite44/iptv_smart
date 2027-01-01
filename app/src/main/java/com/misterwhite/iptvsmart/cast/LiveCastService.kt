@@ -16,6 +16,7 @@ import android.os.Looper
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.MainActivity
 import com.misterwhite.iptvsmart.R
 
@@ -87,9 +88,10 @@ class LiveCastService : Service() {
 
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager?.getNotificationChannel(CHANNEL_ID) == null) {
+        // Un canal déjà créé garde ses réglages : seul son nom suit la langue de l'appli.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager?.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Diffusion sur la TV", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_ID, tr(R.string.cast_channel_name), NotificationManager.IMPORTANCE_LOW)
             )
         }
         val open = PendingIntent.getActivity(
@@ -100,8 +102,8 @@ class LiveCastService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Direct diffusé sur la TV")
-            .setContentText("Garde le téléphone sur le même Wi-Fi que la Chromecast.")
+            .setContentTitle(tr(R.string.cast_notification_title))
+            .setContentText(tr(R.string.cast_notification_text))
             .setContentIntent(open)
             .setOngoing(true)
             .setSilent(true)

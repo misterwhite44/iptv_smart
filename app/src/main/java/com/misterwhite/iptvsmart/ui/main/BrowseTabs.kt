@@ -21,6 +21,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.xtream.Catalog
 import com.misterwhite.iptvsmart.data.xtream.Category
 import com.misterwhite.iptvsmart.data.xtream.LiveChannel
@@ -34,7 +36,7 @@ import com.misterwhite.iptvsmart.ui.components.PosterCard
 @Composable
 fun LiveTab(catalog: Catalog<LiveChannel>, favoriteIds: Set<String>, actions: MainActions) {
     BrowseLayout(
-        title = "Direct",
+        title = tr(R.string.live),
         catalog = catalog,
         startOnFavorites = true,
         favoriteIds = favoriteIds,
@@ -51,7 +53,7 @@ fun LiveTab(catalog: Catalog<LiveChannel>, favoriteIds: Set<String>, actions: Ma
 @Composable
 fun MoviesTab(catalog: Catalog<Movie>, favoriteIds: Set<String>, actions: MainActions) {
     BrowseLayout(
-        title = "Films",
+        title = tr(R.string.movies),
         catalog = catalog,
         favoriteIds = favoriteIds,
         idOf = { it.id },
@@ -67,7 +69,7 @@ fun MoviesTab(catalog: Catalog<Movie>, favoriteIds: Set<String>, actions: MainAc
 @Composable
 fun SeriesTab(catalog: Catalog<Series>, favoriteIds: Set<String>, actions: MainActions) {
     BrowseLayout(
-        title = "Séries",
+        title = tr(R.string.series),
         catalog = catalog,
         favoriteIds = favoriteIds,
         idOf = { it.id },
@@ -100,7 +102,7 @@ private fun <T> BrowseLayout(
         val used = catalog.items.mapNotNullTo(HashSet()) { categoryOf(it) }
         catalog.categories.filter { it.id in used }
     }
-    val chips = if (favoriteIds.isEmpty()) categories else listOf(Category(FAVORITES, "★ Favoris")) + categories
+    val chips = if (favoriteIds.isEmpty()) categories else listOf(Category(FAVORITES, tr(R.string.favorites_chip))) + categories
     val items = remember(catalog, selected, favoriteIds) {
         when (selected) {
             null -> catalog.items
@@ -120,7 +122,7 @@ private fun <T> BrowseLayout(
             Spacer(Modifier.height(8.dp))
         }
         if (items.isEmpty()) {
-            EmptyBox("Rien à afficher dans cette catégorie.")
+            EmptyBox(tr(R.string.empty_category))
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minCellWidth.dp),

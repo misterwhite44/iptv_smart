@@ -2,6 +2,8 @@ package com.misterwhite.iptvsmart.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.CatalogRepository
 import com.misterwhite.iptvsmart.data.LibraryRepository
 import com.misterwhite.iptvsmart.data.xtream.MovieDetails
@@ -55,9 +57,9 @@ class MainViewModel(
             _state.value = try {
                 CatalogState.Ready(catalog.content(forceRefresh = force))
             } catch (e: XtreamException) {
-                CatalogState.Error(e.message ?: "Erreur inconnue")
+                CatalogState.Error(e.message ?: tr(R.string.error_unknown))
             } catch (e: Exception) {
-                CatalogState.Error("Erreur inattendue : ${e.message}")
+                CatalogState.Error(tr(R.string.error_unexpected, e.message.orEmpty()))
             }
         }
     }

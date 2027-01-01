@@ -3,6 +3,8 @@ package com.misterwhite.iptvsmart.player
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.AppContainer
 import com.misterwhite.iptvsmart.data.LibraryRepository
 import com.misterwhite.iptvsmart.data.MediaKind
@@ -22,8 +24,8 @@ class Playback(private val context: Context, private val container: AppContainer
     /** Ouvre une chaîne ; les autres chaînes de sa catégorie suivent pour zapper. */
     fun playChannel(channelId: String) {
         val c = credentials() ?: return
-        val live = container.catalog.cachedContent()?.live ?: return toast("Catalogue pas encore chargé.")
-        val channel = live.items.firstOrNull { it.id == channelId } ?: return toast("Chaîne introuvable.")
+        val live = container.catalog.cachedContent()?.live ?: return toast(tr(R.string.catalog_not_loaded))
+        val channel = live.items.firstOrNull { it.id == channelId } ?: return toast(tr(R.string.channel_not_found))
         val categoryName = live.categories.firstOrNull { it.id == channel.categoryId }?.name
         val group = live.items.filter { it.categoryId == channel.categoryId }.ifEmpty { listOf(channel) }
         val format = container.credentialsStore.liveFormat()
@@ -82,7 +84,7 @@ class Playback(private val context: Context, private val container: AppContainer
                 contentId = ep.id,
                 seriesId = details.series.id,
                 title = details.series.name,
-                subtitle = "S${ep.season} É${ep.number} • ${ep.title}",
+                subtitle = "${tr(R.string.episode_short, ep.season, ep.number)} • ${ep.title}",
                 image = ep.image ?: details.series.backdrop ?: details.series.cover,
                 url = c.episodeUrl(ep.id, ep.extension),
                 extension = ep.extension,

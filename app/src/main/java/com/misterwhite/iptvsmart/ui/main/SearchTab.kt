@@ -26,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.CatalogRepository
 import com.misterwhite.iptvsmart.ui.components.ChannelCard
 import com.misterwhite.iptvsmart.ui.components.ContentRow
@@ -112,7 +114,7 @@ fun SearchTab(content: CatalogRepository.Content, actions: MainActions) {
         TextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Films, séries, chaînes…") },
+            placeholder = { Text(tr(R.string.search_placeholder)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -129,25 +131,25 @@ fun SearchTab(content: CatalogRepository.Content, actions: MainActions) {
         )
         val current = results
         when {
-            query.isBlank() -> EmptyBox("Cherche un film, une série ou une chaîne.")
+            query.isBlank() -> EmptyBox(tr(R.string.search_hint))
             current == null -> LoadingBox()
-            current.isEmpty && !searching -> EmptyBox("Aucun résultat pour « ${query.trim()} ».")
+            current.isEmpty && !searching -> EmptyBox(tr(R.string.search_no_result, query.trim()))
             else -> LazyColumn(
                 contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {
-                    ContentRow("Films", current.movies, key = { it.id }) { movie ->
+                    ContentRow(tr(R.string.movies), current.movies, key = { it.id }) { movie ->
                         PosterCard(movie.name, movie.poster, onClick = { actions.openMovie(movie.id) })
                     }
                 }
                 item {
-                    ContentRow("Séries", current.series, key = { it.id }) { series ->
+                    ContentRow(tr(R.string.series), current.series, key = { it.id }) { series ->
                         PosterCard(series.name, series.cover, onClick = { actions.openSeries(series.id) })
                     }
                 }
                 item {
-                    ContentRow("Chaînes", current.channels, key = { it.id }) { channel ->
+                    ContentRow(tr(R.string.channels), current.channels, key = { it.id }) { channel ->
                         ChannelCard(channel.name, channel.logo, onClick = { actions.playChannel(channel.id) })
                     }
                 }

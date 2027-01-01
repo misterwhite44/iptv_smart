@@ -24,6 +24,7 @@ se connecte au service auquel il a légalement accès.
 - **Fiches** films et séries : résumé, casting, saisons et épisodes, ajout à « Ma liste ».
 - **Lecteur** plein écran : reprise là où tu t'étais arrêté, épisode suivant automatique,
   zapping entre les chaînes d'une catégorie, pistes audio et sous-titres, format de l'image.
+- **Langues** : anglais, français, espagnol et portugais, au choix dans le Profil.
 - **Recherche** dans tout le catalogue (sans tenir compte des accents).
 - **Chromecast** : bouton Cast sur l'accueil et dans le lecteur. La lecture passe sur la
   télé à la même position, et revient sur le téléphone quand tu arrêtes le cast.

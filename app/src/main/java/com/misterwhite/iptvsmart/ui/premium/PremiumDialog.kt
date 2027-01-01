@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.cast.CastButton
 import com.misterwhite.iptvsmart.data.billing.PremiumPlan
 import com.misterwhite.iptvsmart.data.billing.PremiumRepository
@@ -62,9 +64,9 @@ fun PremiumCastButton(modifier: Modifier = Modifier) {
     }
     var showOffer by remember { mutableStateOf(false) }
     IconButton(onClick = { showOffer = true }, modifier = modifier) {
-        Icon(Icons.Filled.Cast, contentDescription = "Caster (Premium)", tint = IptvColors.TextPrimary)
+        Icon(Icons.Filled.Cast, contentDescription = tr(R.string.cast_premium), tint = IptvColors.TextPrimary)
     }
-    if (showOffer) PremiumDialog(onDismiss = { showOffer = false }, reason = "Le cast sur Chromecast fait partie de Premium.")
+    if (showOffer) PremiumDialog(onDismiss = { showOffer = false }, reason = tr(R.string.cast_is_premium))
 }
 
 /** L'offre Premium : 4 € par mois ou 30 € à vie, achetés via Google Play. */
@@ -87,12 +89,12 @@ fun PremiumDialog(onDismiss: () -> Unit, reason: String? = null) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 reason?.let { Text(it, color = IptvColors.TextSecondary) }
-                Benefit("Cast sur ta Chromecast")
-                Benefit("Toutes les prochaines fonctions Premium")
-                Benefit("Soutenir le développement de Zynora")
+                Benefit(tr(R.string.benefit_cast))
+                Benefit(tr(R.string.benefit_future))
+                Benefit(tr(R.string.benefit_support))
                 Spacer(Modifier.height(8.dp))
                 if (offers.isEmpty()) {
-                    Text("Les offres ne sont pas encore disponibles. Réessaie plus tard.", color = IptvColors.TextSecondary)
+                    Text(tr(R.string.offers_unavailable), color = IptvColors.TextSecondary)
                 }
                 offers.forEach { offer ->
                     Button(
@@ -103,8 +105,8 @@ fun PremiumDialog(onDismiss: () -> Unit, reason: String? = null) {
                     ) {
                         Text(
                             when (offer.plan) {
-                                PremiumPlan.MONTHLY -> "${offer.price} par mois"
-                                PremiumPlan.LIFETIME -> "${offer.price} à vie (une seule fois)"
+                                PremiumPlan.MONTHLY -> tr(R.string.price_monthly, offer.price)
+                                PremiumPlan.LIFETIME -> tr(R.string.price_lifetime, offer.price)
                             },
                             fontWeight = FontWeight.Bold,
                         )
@@ -113,15 +115,15 @@ fun PremiumDialog(onDismiss: () -> Unit, reason: String? = null) {
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (offers.any { it.plan == PremiumPlan.MONTHLY }) {
                     Text(
-                        "L'abonnement se renouvelle chaque mois. Résiliable à tout moment dans Google Play.",
+                        tr(R.string.subscription_terms),
                         style = MaterialTheme.typography.bodySmall,
                         color = IptvColors.TextSecondary,
                     )
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Plus tard") } },
-        dismissButton = { TextButton(onClick = { premium.billing.refresh() }) { Text("Restaurer mes achats") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.later)) } },
+        dismissButton = { TextButton(onClick = { premium.billing.refresh() }) { Text(tr(R.string.restore_purchases)) } },
     )
 }
 
@@ -134,7 +136,7 @@ private fun Benefit(text: String) {
     }
 }
 
-private fun Context.findActivity(): Activity? = when (this) {
+internal fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null

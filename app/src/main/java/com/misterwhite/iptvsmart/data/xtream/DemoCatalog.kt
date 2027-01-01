@@ -1,5 +1,8 @@
 package com.misterwhite.iptvsmart.data.xtream
 
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
+
 /**
  * Service de démonstration : quelques vidéos libres de droits (films ouverts de la
  * Blender Foundation, flux HLS de test publics) pour montrer Zynora sans abonnement
@@ -26,7 +29,7 @@ object DemoCatalog {
     // Images : extraites des films, servies par le site GitHub Pages de Zynora (docs/demo/).
     private const val ARCHIVE = "https://archive.org/download"
     private const val IMAGES = "https://misterwhite44.github.io/iptv_smart/demo"
-    private const val BLENDER = "© Blender Foundation, sous licence Creative Commons Attribution (blender.org)."
+    private val BLENDER get() = tr(R.string.demo_credit)
 
     private class Film(
         val id: String,
@@ -39,39 +42,39 @@ object DemoCatalog {
         val plot: String,
     )
 
-    private val films = listOf(
+    private val films get() = listOf(
         Film(
             "1", "Big Buck Bunny", "$ARCHIVE/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4",
-            "$IMAGES/bbb.jpg", "2008", "00:09:56", "Animation, Comédie",
-            "Un lapin géant au grand cœur décide de donner une leçon à trois rongeurs qui s'en prennent aux animaux de la forêt.",
+            "$IMAGES/bbb.jpg", "2008", "00:09:56", tr(R.string.demo_genre_comedy),
+            tr(R.string.demo_plot_bbb),
         ),
         Film(
             "2", "Elephants Dream", "$ARCHIVE/ElephantsDream/ed_hd_512kb.mp4",
-            "$IMAGES/ed.jpg", "2006", "00:10:53", "Animation, Science-fiction",
-            "Deux hommes explorent une machine immense et étrange, mais ils n'y voient pas du tout la même chose.",
+            "$IMAGES/ed.jpg", "2006", "00:10:53", tr(R.string.demo_genre_anim_scifi),
+            tr(R.string.demo_plot_ed),
         ),
         Film(
             "3", "Sintel", "$ARCHIVE/Sintel/sintel-2048-surround_512kb.mp4",
-            "$IMAGES/sintel.jpg", "2010", "00:14:48", "Animation, Fantastique",
-            "Une jeune femme parcourt des terres hostiles à la recherche du bébé dragon qu'elle a recueilli.",
+            "$IMAGES/sintel.jpg", "2010", "00:14:48", tr(R.string.demo_genre_fantasy),
+            tr(R.string.demo_plot_sintel),
         ),
         Film(
             "4", "Tears of Steel", "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
-            "$IMAGES/tos.jpg", "2012", "00:12:14", "Science-fiction",
-            "À Amsterdam, un groupe de scientifiques tente de sauver le monde d'une armée de robots.",
+            "$IMAGES/tos.jpg", "2012", "00:12:14", tr(R.string.demo_genre_scifi),
+            tr(R.string.demo_plot_tos),
         ),
     )
 
     private class Channel(val id: String, val name: String, val url: String)
 
-    private val channels = listOf(
-        Channel("101", "Démo HLS 1", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"),
+    private val channels get() = listOf(
+        Channel("101", tr(R.string.demo_channel_name, "HLS 1"), "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"),
         Channel(
-            "102", "Démo HLS 2",
+            "102", tr(R.string.demo_channel_name, "HLS 2"),
             "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
         ),
         Channel(
-            "103", "Démo Tears of Steel",
+            "103", tr(R.string.demo_channel_name, "Tears of Steel"),
             "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
         ),
     )
@@ -90,9 +93,9 @@ object DemoCatalog {
 
     fun categories(type: ContentType): List<Category> = listOf(
         when (type) {
-            ContentType.LIVE -> Category("1", "Chaînes de démonstration")
-            ContentType.MOVIE -> Category("2", "Films libres de droits")
-            ContentType.SERIES -> Category("3", "Séries libres de droits")
+            ContentType.LIVE -> Category("1", tr(R.string.demo_channels))
+            ContentType.MOVIE -> Category("2", tr(R.string.demo_movies))
+            ContentType.SERIES -> Category("3", tr(R.string.demo_series))
         }
     )
 
@@ -104,13 +107,13 @@ object DemoCatalog {
             Movie(it.id, it.name, it.image, rating = null, addedAt = 0L, categoryId = "2", extension = "mp4")
         }
 
-    private val anthology = Series(
+    private val anthology get() = Series(
         id = SERIES_ID,
-        name = "Les films ouverts Blender",
+        name = tr(R.string.demo_series_name),
         cover = films.first().image,
         backdrop = films[2].image,
-        plot = "Les courts métrages ouverts de la Blender Foundation, un par épisode. $BLENDER",
-        genre = "Animation",
+        plot = "${tr(R.string.demo_series_plot)} $BLENDER",
+        genre = tr(R.string.demo_genre_animation),
         year = "2006",
         rating = null,
         updatedAt = 0L,

@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.annotation.StringRes
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.cast.MiniCastBar
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -89,13 +92,15 @@ data class LibraryState(
         favorites.filter { it.kind == kind }.mapTo(HashSet()) { it.contentId }
 }
 
-private enum class Tab(val label: String, val icon: ImageVector) {
-    HOME("Accueil", Icons.Filled.Home),
-    LIVE("Direct", Icons.Filled.LiveTv),
-    MOVIES("Films", Icons.Filled.Movie),
-    SERIES("Séries", Icons.Filled.Tv),
-    SEARCH("Recherche", Icons.Filled.Search),
-    PROFILE("Profil", Icons.Filled.Person),
+private enum class Tab(@StringRes private val labelRes: Int, val icon: ImageVector) {
+    HOME(R.string.home, Icons.Filled.Home),
+    LIVE(R.string.live, Icons.Filled.LiveTv),
+    MOVIES(R.string.movies, Icons.Filled.Movie),
+    SERIES(R.string.series, Icons.Filled.Tv),
+    SEARCH(R.string.search, Icons.Filled.Search),
+    PROFILE(R.string.profile, Icons.Filled.Person);
+
+    val label: String get() = tr(labelRes)
 }
 
 @Composable
@@ -116,7 +121,7 @@ fun MainScreen(
 
     val body: @Composable () -> Unit = {
         when (val s = state) {
-            CatalogState.Loading -> LoadingBox(message = "Chargement du catalogue…")
+            CatalogState.Loading -> LoadingBox(message = tr(R.string.loading_catalog))
             is CatalogState.Error -> ErrorBox(s.message, onRetry = { viewModel.load(force = true) })
             is CatalogState.Ready -> when (tab) {
                 Tab.HOME -> HomeTab(

@@ -1,5 +1,6 @@
 package com.misterwhite.iptvsmart.player
 
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
@@ -64,6 +65,9 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.SessionAvailabilityListener
+import com.misterwhite.iptvsmart.AppLocale
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.ui.premium.LocalPremium
 import com.misterwhite.iptvsmart.ui.premium.PremiumCastButton
 import com.misterwhite.iptvsmart.cast.CastRemote
@@ -136,6 +140,12 @@ class PlayerActivity : FragmentActivity() {
             saveProgress()
             handler.postDelayed(this, SAVE_INTERVAL_MS)
         }
+    }
+
+    /** Les textes des bibliothèques (Chromecast, lecteur) suivent aussi la langue choisie. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyOverrideConfiguration(AppLocale.override())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -323,8 +333,7 @@ class PlayerActivity : FragmentActivity() {
     /** Si la télé n'a toujours rien lancé après un moment, on le dit au lieu d'attendre en silence. */
     private val castWatchdog = Runnable {
         if (isCasting.value && castPlayer?.playbackState != Player.STATE_READY) {
-            error.value = "La Chromecast n'arrive pas à démarrer ce flux. Essaie une autre chaîne ou un film : " +
-                "certains fournisseurs bloquent la lecture directe sur la télé."
+            error.value = tr(R.string.cast_start_failed)
         }
     }
 
@@ -360,8 +369,7 @@ class PlayerActivity : FragmentActivity() {
                 handler.removeCallbacks(castRetry)
                 handler.postDelayed(castRetry, CAST_RETRY_DELAY_MS * castRetries)
             } else {
-                error.value = "La Chromecast n'arrive pas à lire ce flux. Le serveur limite peut-être le nombre " +
-                    "de connexions : vérifie qu'aucun autre appareil ne regarde avec ton compte."
+                error.value = tr(R.string.cast_play_failed)
             }
         }
     }
@@ -620,7 +628,7 @@ class PlayerActivity : FragmentActivity() {
             else -> FavoriteEntry(item.key, item.kind, item.contentId, item.title, item.image, System.currentTimeMillis())
         } ?: return
         val added = library.toggleFavorite(entry)
-        Toast.makeText(this, if (added) "Ajouté aux favoris" else "Retiré des favoris", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (added) tr(R.string.favorite_added) else tr(R.string.favorite_removed), Toast.LENGTH_SHORT).show()
     }
 
     private fun favoriteKey(item: PlayItem?): String? = when (item?.kind) {
@@ -632,16 +640,16 @@ class PlayerActivity : FragmentActivity() {
     private fun friendlyError(e: PlaybackException): String = when (e.errorCode) {
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-            "Impossible de se connecter au flux. Vérifie ta connexion."
+            tr(R.string.play_no_connection)
         PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
-            "Le serveur refuse ce flux. Le nombre maximal de connexions est peut-être atteint, ou le contenu n'est plus disponible."
+            tr(R.string.play_refused)
         PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
-            "Ce contenu est introuvable sur le serveur."
+            tr(R.string.play_not_found)
         PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
         PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
         PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ->
-            "Ce format vidéo n'est pas pris en charge par ton téléphone."
-        else -> "Lecture impossible (${e.errorCodeName})."
+            tr(R.string.play_unsupported)
+        else -> tr(R.string.play_failed, e.errorCodeName)
     }
 
     @Composable
@@ -688,7 +696,7 @@ class PlayerActivity : FragmentActivity() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = { finish() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr(R.string.back), tint = Color.White)
                     }
                     Spacer(Modifier.width(4.dp))
                     Column(Modifier.weight(1f)) {
@@ -702,7 +710,7 @@ class PlayerActivity : FragmentActivity() {
                         IconButton(onClick = { toggleFavorite() }) {
                             Icon(
                                 if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                                contentDescription = "Favori",
+                                contentDescription = tr(R.string.favorite),
                                 tint = if (isFavorite) Color(0xFFFFC107) else Color.White,
                             )
                         }
@@ -714,13 +722,13 @@ class PlayerActivity : FragmentActivity() {
                             else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
                         }
                         val label = when (resizeMode.intValue) {
-                            AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Zoom"
-                            AspectRatioFrameLayout.RESIZE_MODE_FILL -> "Étiré"
-                            else -> "Adapté"
+                            AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> tr(R.string.format_zoom)
+                            AspectRatioFrameLayout.RESIZE_MODE_FILL -> tr(R.string.format_stretched)
+                            else -> tr(R.string.format_fit)
                         }
-                        Toast.makeText(this@PlayerActivity, "Format : $label", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@PlayerActivity, tr(R.string.format_toast, label), Toast.LENGTH_SHORT).show()
                     }) {
-                        Icon(Icons.Filled.AspectRatio, contentDescription = "Format de l'image", tint = Color.White)
+                        Icon(Icons.Filled.AspectRatio, contentDescription = tr(R.string.image_format), tint = Color.White)
                     }
                 }
             }
@@ -764,7 +772,7 @@ class PlayerActivity : FragmentActivity() {
                             player?.prepare()
                             player?.play()
                         }
-                    }) { Text("Réessayer") }
+                    }) { Text(tr(R.string.retry)) }
                 }
             }
         }

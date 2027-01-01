@@ -60,6 +60,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.CatalogRepository
 import com.misterwhite.iptvsmart.data.LibraryRepository
 import com.misterwhite.iptvsmart.data.MediaKind
@@ -80,11 +83,13 @@ import com.misterwhite.iptvsmart.ui.theme.IptvColors
 import kotlinx.coroutines.delay
 
 /** Les onglets en pilule en haut de l'accueil. */
-private enum class HomeSection(val label: String) {
-    FOR_YOU("Pour toi"),
-    MOVIES("Films"),
-    SERIES("Séries"),
-    LIVE("Direct"),
+private enum class HomeSection(@StringRes private val labelRes: Int) {
+    FOR_YOU(R.string.for_you),
+    MOVIES(R.string.movies),
+    SERIES(R.string.series),
+    LIVE(R.string.live);
+
+    val label: String get() = tr(labelRes)
 }
 
 /** Élément mis en avant dans la grande affiche du haut. */
@@ -127,7 +132,7 @@ fun HomeTab(
         val d = movieDetails[m.id]
         Featured(
             key = "m" + m.id,
-            badge = "Nouveau film",
+            badge = tr(R.string.new_movie),
             title = m.name,
             meta = listOfNotNull(d?.releaseDate?.take(4), d?.duration?.let(::shortDuration), d?.genre).joinToString(" • ").ifBlank { null },
             rating = formatRating(m.rating),
@@ -141,7 +146,7 @@ fun HomeTab(
     val seriesCards = featuredSeries.map { s ->
         Featured(
             key = "s" + s.id,
-            badge = "Nouvelle série",
+            badge = tr(R.string.new_series),
             title = s.name,
             meta = listOfNotNull(s.year, s.genre).joinToString(" • ").ifBlank { null },
             rating = formatRating(s.rating),
@@ -209,7 +214,7 @@ fun HomeTab(
                 HomeSection.LIVE -> emptyList()
             }
             item(key = "inProgress") {
-                ContentRow("En cours", sectionInProgress, key = { it.key }) { entry ->
+                ContentRow(tr(R.string.continue_watching), sectionInProgress, key = { it.key }) { entry ->
                     InProgressCard(
                         entry,
                         onClick = { actions.resume(entry) },
@@ -229,7 +234,7 @@ fun HomeTab(
                 HomeSection.LIVE -> {
                     val favorites = library.favorites.filter { it.kind == MediaKind.LIVE }
                     item(key = "liveFav") {
-                        ContentRow("Mes chaînes", favorites, key = { it.key }) { fav ->
+                        ContentRow(tr(R.string.my_channels), favorites, key = { it.key }) { fav ->
                             ChannelCard(fav.title, fav.image, onClick = { actions.playChannel(fav.contentId) })
                         }
                     }
@@ -244,15 +249,15 @@ fun HomeTab(
     forgetting?.let { entry ->
         AlertDialog(
             onDismissRequest = { forgetting = null },
-            title = { Text("Retirer de « En cours » ?") },
+            title = { Text(tr(R.string.remove_continue_title)) },
             text = { Text(entry.title + (entry.subtitle?.let { "\n$it" } ?: "")) },
             confirmButton = {
                 TextButton(onClick = {
                     actions.forget(entry)
                     forgetting = null
-                }) { Text("Retirer") }
+                }) { Text(tr(R.string.remove)) }
             },
-            dismissButton = { TextButton(onClick = { forgetting = null }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { forgetting = null }) { Text(tr(R.string.cancel)) } },
             containerColor = IptvColors.Surface,
         )
     }
@@ -280,7 +285,7 @@ private fun InProgressCard(entry: WatchEntry, onClick: () -> Unit, onLongClick: 
                     .background(Color.Black.copy(alpha = 0.55f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = "Reprendre", tint = Color.White)
+                Icon(Icons.Filled.PlayArrow, contentDescription = tr(R.string.resume), tint = Color.White)
             }
             entry.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomCenter)) }
             IconButton(onClick = onRemove, modifier = Modifier.align(Alignment.TopEnd).size(36.dp)) {
@@ -288,7 +293,7 @@ private fun InProgressCard(entry: WatchEntry, onClick: () -> Unit, onLongClick: 
                     Modifier.size(24.dp).background(Color.Black.copy(alpha = 0.55f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.Close, contentDescription = "Retirer de « En cours »", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Close, contentDescription = tr(R.string.remove_continue), tint = Color.White, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -311,7 +316,8 @@ private fun InProgressCard(entry: WatchEntry, onClick: () -> Unit, onLongClick: 
 private fun remaining(entry: WatchEntry): String? {
     if (entry.durationMs <= 0) return null
     val minutes = ((entry.durationMs - entry.positionMs).coerceAtLeast(0) / 60_000).toInt().coerceAtLeast(1)
-    return if (minutes >= 60) "Reste ${minutes / 60} h ${"%02d".format(minutes % 60)}" else "Reste $minutes min"
+    val duration = if (minutes >= 60) tr(R.string.duration_hours, minutes / 60, minutes % 60) else tr(R.string.duration_minutes, minutes)
+    return tr(R.string.remaining, duration)
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.forYouRows(
@@ -323,12 +329,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.forYouRows(
     recentSeries: List<com.misterwhite.iptvsmart.data.xtream.Series>,
 ) {
     item(key = "myChannels") {
-        ContentRow("Mes chaînes", library.favorites.filter { it.kind == MediaKind.LIVE }, key = { it.key }) { fav ->
+        ContentRow(tr(R.string.my_channels), library.favorites.filter { it.kind == MediaKind.LIVE }, key = { it.key }) { fav ->
             ChannelCard(fav.title, fav.image, onClick = { actions.playChannel(fav.contentId) })
         }
     }
     item(key = "myList") {
-        ContentRow("Ma liste", library.favorites.filter { it.kind != MediaKind.LIVE }, key = { it.key }) { fav ->
+        ContentRow(tr(R.string.my_list), library.favorites.filter { it.kind != MediaKind.LIVE }, key = { it.key }) { fav ->
             PosterCard(fav.title, fav.image, onClick = {
                 if (fav.kind == MediaKind.SERIES) actions.openSeries(fav.contentId) else actions.openMovie(fav.contentId)
             })
@@ -338,28 +344,28 @@ private fun androidx.compose.foundation.lazy.LazyListScope.forYouRows(
         // Séries avec une image large en cartes 16:9, comme « Recommended For You ».
         val wideSeries = recentSeries.filter { !it.backdrop.isNullOrBlank() }
         if (wideSeries.size >= 4) {
-            ContentRow("Recommandé pour toi", wideSeries, key = { it.id }) { s ->
+            ContentRow(tr(R.string.recommended), wideSeries, key = { it.id }) { s ->
                 WideCard(s.name, s.genre, s.backdrop, onClick = { actions.openSeries(s.id) }, progress = null)
             }
         } else {
-            ContentRow("Recommandé pour toi", recentSeries, key = { it.id }) { s ->
+            ContentRow(tr(R.string.recommended), recentSeries, key = { it.id }) { s ->
                 PosterCard(s.name, s.cover, onClick = { actions.openSeries(s.id) })
             }
         }
     }
     item(key = "recentMovies") {
-        ContentRow("Nouveaux films", recentMovies, key = { it.id }) { movie ->
+        ContentRow(tr(R.string.new_movies), recentMovies, key = { it.id }) { movie ->
             PosterCard(movie.name, movie.poster, onClick = { actions.openMovie(movie.id) })
         }
     }
     item(key = "recentSeries") {
-        ContentRow("Séries à la une", recentSeries, key = { it.id }) { s ->
+        ContentRow(tr(R.string.featured_series), recentSeries, key = { it.id }) { s ->
             PosterCard(s.name, s.cover, onClick = { actions.openSeries(s.id) })
         }
     }
     val recentChannels = library.history.filter { it.kind == MediaKind.LIVE }.take(20)
     item(key = "recentChannels") {
-        ContentRow("Chaînes récentes", recentChannels, key = { it.key }) { entry ->
+        ContentRow(tr(R.string.recent_channels), recentChannels, key = { it.key }) { entry ->
             ChannelCard(entry.title, entry.image, onClick = { actions.playChannel(entry.contentId) })
         }
     }
@@ -510,7 +516,7 @@ private fun Hero(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(10.dp))
-                    Text("Disponible maintenant", style = MaterialTheme.typography.titleMedium)
+                    Text(tr(R.string.available_now), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (item.rating != null) {
@@ -550,14 +556,14 @@ private fun Hero(
                         ) {
                             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("LECTURE", fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                            Text(tr(R.string.play_caps), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                         }
                         Spacer(Modifier.width(10.dp))
-                        RoundIcon(if (item.favoriteKey in favoriteKeys) Icons.Filled.Check else Icons.Filled.Add, "Ma liste") {
+                        RoundIcon(if (item.favoriteKey in favoriteKeys) Icons.Filled.Check else Icons.Filled.Add, tr(R.string.my_list)) {
                             onToggleFavorite(item)
                         }
                         Spacer(Modifier.width(8.dp))
-                        RoundIcon(Icons.Filled.Info, "Plus d'infos", item.info)
+                        RoundIcon(Icons.Filled.Info, tr(R.string.more_info), item.info)
                     }
                 }
             }
@@ -607,5 +613,5 @@ private fun shortDuration(raw: String): String? {
         else -> Regex("\\d+").find(raw)?.value?.toIntOrNull()
     } ?: return null
     if (minutes <= 0) return null
-    return if (minutes >= 60) "${minutes / 60} h ${"%02d".format(minutes % 60)}" else "$minutes min"
+    return if (minutes >= 60) tr(R.string.duration_hours, minutes / 60, minutes % 60) else tr(R.string.duration_minutes, minutes)
 }

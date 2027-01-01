@@ -2,6 +2,8 @@ package com.misterwhite.iptvsmart.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.CatalogRepository
 import com.misterwhite.iptvsmart.data.CredentialsStore
 import com.misterwhite.iptvsmart.data.LibraryRepository
@@ -32,7 +34,7 @@ class ProfileViewModel(
 ) : ViewModel() {
 
     /** Adresse du compte Zynora, ou null si les comptes ne sont pas configurés. */
-    val accountEmail: String? = zynoraAccount.user.value?.let { it.email ?: "Compte Google" }
+    val accountEmail: String? = zynoraAccount.user.value?.let { it.email ?: tr(R.string.google_account) }
 
     private val _accountBusy = MutableStateFlow(false)
     val accountBusy: StateFlow<Boolean> = _accountBusy.asStateFlow()
@@ -64,9 +66,9 @@ class ProfileViewModel(
                 store.saveLiveFormat(info.allowedOutputFormats)
                 AccountState.Ready(info)
             } catch (e: XtreamException) {
-                AccountState.Error(e.message ?: "Erreur inconnue")
+                AccountState.Error(e.message ?: tr(R.string.error_unknown))
             } catch (e: Exception) {
-                AccountState.Error("Erreur inattendue : ${e.message}")
+                AccountState.Error(tr(R.string.error_unexpected, e.message.orEmpty()))
             }
         }
     }

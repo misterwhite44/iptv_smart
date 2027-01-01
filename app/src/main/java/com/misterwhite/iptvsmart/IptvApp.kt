@@ -1,6 +1,7 @@
 package com.misterwhite.iptvsmart
 
 import android.app.Application
+import android.content.Context
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.misterwhite.iptvsmart.cast.CastWatchTracker
@@ -19,6 +20,11 @@ import java.util.concurrent.TimeUnit
 class IptvApp : Application(), ImageLoaderFactory {
     lateinit var container: AppContainer
         private set
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        AppLocale.init(base)
+    }
 
     override fun onCreate() {
         super.onCreate()

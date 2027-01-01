@@ -1,5 +1,7 @@
 package com.misterwhite.iptvsmart.data
 
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.xtream.Catalog
 import com.misterwhite.iptvsmart.data.xtream.ContentType
 import com.misterwhite.iptvsmart.data.xtream.LiveChannel
@@ -35,12 +37,12 @@ class CatalogRepository(
     private val seriesDetailsCache = mutableMapOf<String, SeriesDetails>()
 
     fun credentials(): XtreamCredentials =
-        store.load() ?: throw XtreamException("Session expirée, reconnecte-toi.")
+        store.load() ?: throw XtreamException(tr(R.string.session_expired))
 
     suspend fun content(forceRefresh: Boolean = false): Content = try {
         loadContent(forceRefresh)
     } catch (e: OutOfMemoryError) {
-        throw XtreamException("Le catalogue est trop gros pour la mémoire du téléphone.", e)
+        throw XtreamException(tr(R.string.catalog_too_big), e)
     }
 
     private suspend fun loadContent(forceRefresh: Boolean): Content = mutex.withLock {
@@ -73,14 +75,14 @@ class CatalogRepository(
     suspend fun movieDetails(id: String): MovieDetails {
         movieDetailsCache[id]?.let { return it }
         val movie = findMovie(id) ?: content().movies.items.firstOrNull { it.id == id }
-            ?: throw XtreamException("Film introuvable.")
+            ?: throw XtreamException(tr(R.string.movie_not_found))
         return client.movieDetails(credentials(), movie).also { movieDetailsCache[id] = it }
     }
 
     suspend fun seriesDetails(id: String): SeriesDetails {
         seriesDetailsCache[id]?.let { return it }
         val series = findSeries(id) ?: content().series.items.firstOrNull { it.id == id }
-            ?: throw XtreamException("Série introuvable.")
+            ?: throw XtreamException(tr(R.string.series_not_found))
         return client.seriesDetails(credentials(), series).also { seriesDetailsCache[id] = it }
     }
 

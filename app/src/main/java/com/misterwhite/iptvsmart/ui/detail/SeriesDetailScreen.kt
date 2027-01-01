@@ -34,6 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.xtream.Episode
 import com.misterwhite.iptvsmart.data.xtream.SeriesDetails
 import com.misterwhite.iptvsmart.ui.components.EmptyBox
@@ -93,7 +95,7 @@ private fun SeriesContent(
                 poster = d.series.cover,
                 meta = listOfNotNull(
                     d.series.year,
-                    if (seasons.size > 1) "${seasons.size} saisons" else if (seasons.size == 1) "1 saison" else null,
+                    if (seasons.size > 1) tr(R.string.season_many, seasons.size) else if (seasons.size == 1) tr(R.string.season_one) else null,
                     formatRating(d.series.rating),
                 ).joinToString(" • "),
                 onBack = onBack,
@@ -104,7 +106,7 @@ private fun SeriesContent(
                 val first = resume ?: allEpisodes.firstOrNull()
                 if (first != null) {
                     PlayButton(
-                        if (resume != null) "REPRENDRE S${resume.season} É${resume.number}" else "LECTURE S${first.season} É${first.number}",
+                        if (resume != null) "${tr(R.string.resume_caps)} ${tr(R.string.episode_short, resume.season, resume.number)}" else "${tr(R.string.play_caps)} ${tr(R.string.episode_short, first.season, first.number)}",
                         onClick = { onPlayEpisode(d, first) },
                     )
                     Spacer(Modifier.height(10.dp))
@@ -115,12 +117,12 @@ private fun SeriesContent(
                     Text(d.series.plot, style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.height(10.dp))
                 }
-                InfoLine("Genre", d.series.genre)
-                InfoLine("Avec", d.cast)
+                InfoLine(tr(R.string.genre), d.series.genre)
+                InfoLine(tr(R.string.cast_members), d.cast)
             }
         }
         if (seasons.isEmpty()) {
-            item(key = "empty") { EmptyBox("Aucun épisode disponible pour cette série.", Modifier.height(160.dp)) }
+            item(key = "empty") { EmptyBox(tr(R.string.no_episode), Modifier.height(160.dp)) }
         } else {
             item(key = "tabs") {
                 ScrollableTabRow(
@@ -141,7 +143,7 @@ private fun SeriesContent(
                         Tab(
                             selected = index == seasonIndex,
                             onClick = { seasonIndex = index },
-                            text = { Text("Saison $season") },
+                            text = { Text(tr(R.string.season_number, season)) },
                             unselectedContentColor = IptvColors.TextSecondary,
                         )
                     }
@@ -174,7 +176,7 @@ private fun EpisodeRow(episode: Episode, fallbackImage: String?, progress: Float
                     .aspectRatio(16f / 9f)
                     .clip(RoundedCornerShape(6.dp)),
             ) {
-                RemoteImage(episode.image ?: fallbackImage, "É${episode.number}", Modifier.fillMaxSize())
+                RemoteImage(episode.image ?: fallbackImage, tr(R.string.episode_number_short, episode.number), Modifier.fillMaxSize())
                 if (progress != null) ProgressBar(progress, Modifier.align(Alignment.BottomCenter))
             }
             Spacer(Modifier.width(12.dp))
@@ -186,7 +188,7 @@ private fun EpisodeRow(episode: Episode, fallbackImage: String?, progress: Float
                     overflow = TextOverflow.Ellipsis,
                 )
                 episode.durationSecs?.takeIf { it > 0 }?.let {
-                    Text("${it / 60} min", color = IptvColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
+                    Text(tr(R.string.duration_minutes, it / 60), color = IptvColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

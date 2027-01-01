@@ -1,5 +1,6 @@
 package com.misterwhite.iptvsmart
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
@@ -68,9 +69,15 @@ class MainActivity : FragmentActivity() {
     // Connecté depuis l'accueil, la télé n'a encore rien à lire : on l'explique.
     private val castStateListener = CastStateListener { state ->
         if (state == CastState.CONNECTED && lastCastState != CastState.CONNECTED) {
-            Toast.makeText(this, "Chromecast connectée : choisis un film, un épisode ou une chaîne.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tr(R.string.cast_connected_hint), Toast.LENGTH_LONG).show()
         }
         lastCastState = state
+    }
+
+    /** Les textes des bibliothèques (Chromecast, lecteur) suivent aussi la langue choisie. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyOverrideConfiguration(AppLocale.override())
     }
 
     override fun onResume() {
@@ -116,19 +123,17 @@ private fun DisclaimerDialog() {
     if (!show) return
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("Bienvenue sur Zynora") },
+        title = { Text(tr(R.string.welcome_title)) },
         text = {
             Text(
-                "Zynora est un lecteur : il ne fournit aucune chaîne, aucun film ni aucune série. " +
-                    "Tu te connectes avec ton propre service, et tu dois l'utiliser uniquement " +
-                    "s'il te donne légalement accès à ces contenus."
+                tr(R.string.welcome_text)
             )
         },
         confirmButton = {
             TextButton(onClick = {
                 prefs.edit().putBoolean(KEY_DISCLAIMER_ACCEPTED, true).apply()
                 show = false
-            }) { Text("J'ai compris") }
+            }) { Text(tr(R.string.understood)) }
         },
     )
 }
@@ -148,10 +153,10 @@ private fun CrashDialog() {
     }
     AlertDialog(
         onDismissRequest = dismiss,
-        title = { Text("L'appli s'est fermée") },
+        title = { Text(tr(R.string.crash_title)) },
         text = {
             Column {
-                Text("Copie ce rapport et envoie-le pour qu'on corrige le problème.")
+                Text(tr(R.string.crash_text))
                 Spacer(Modifier.height(12.dp))
                 Text(
                     report,
@@ -165,11 +170,11 @@ private fun CrashDialog() {
         confirmButton = {
             TextButton(onClick = {
                 clipboard.setText(AnnotatedString(report))
-                Toast.makeText(context, "Rapport copié", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, tr(R.string.report_copied), Toast.LENGTH_SHORT).show()
                 dismiss()
-            }) { Text("Copier") }
+            }) { Text(tr(R.string.copy)) }
         },
-        dismissButton = { TextButton(onClick = dismiss) { Text("Fermer") } },
+        dismissButton = { TextButton(onClick = dismiss) { Text(tr(R.string.close)) } },
     )
 }
 

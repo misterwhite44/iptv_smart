@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.misterwhite.iptvsmart.AppLocale
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.ui.components.RemoteImage
 import com.misterwhite.iptvsmart.ui.theme.IptvColors
 
@@ -71,7 +74,7 @@ fun DetailHeader(
                 .padding(8.dp)
                 .background(Color.Black.copy(alpha = 0.4f), CircleShape),
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr(R.string.back))
         }
         Row(
             Modifier
@@ -117,7 +120,7 @@ fun FavoriteButton(isFavorite: Boolean, onClick: () -> Unit, modifier: Modifier 
             tint = IptvColors.TextPrimary,
         )
         Spacer(Modifier.size(8.dp))
-        Text(if (isFavorite) "DANS MA LISTE" else "AJOUTER À MA LISTE", color = IptvColors.TextPrimary, fontWeight = FontWeight.Bold)
+        Text(if (isFavorite) tr(R.string.in_my_list_caps) else tr(R.string.add_to_my_list_caps), color = IptvColors.TextPrimary, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -144,9 +147,9 @@ fun PlayButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier
 fun InfoLine(label: String, value: String?) {
     if (value.isNullOrBlank()) return
     Row(Modifier.padding(vertical = 2.dp)) {
-        Text("$label : ", color = IptvColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
+        Text(tr(R.string.label_colon, label) + " ", color = IptvColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
         Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
-fun formatRating(rating: Double?): String? = rating?.let { "★ " + String.format(java.util.Locale.FRANCE, "%.1f", it) }
+fun formatRating(rating: Double?): String? = rating?.let { "★ " + String.format(AppLocale.locale, "%.1f", it) }

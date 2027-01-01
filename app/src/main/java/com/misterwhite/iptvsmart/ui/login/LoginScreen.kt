@@ -1,5 +1,7 @@
 package com.misterwhite.iptvsmart.ui.login
 
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.BuildConfig
 
 import androidx.compose.foundation.background
@@ -95,7 +97,7 @@ fun LoginScreen(viewModel: LoginViewModel, onLoggedIn: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Connecte-toi avec les identifiants Xtream de ton fournisseur",
+                text = tr(R.string.login_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = IptvColors.TextSecondary,
                 textAlign = TextAlign.Center,
@@ -105,8 +107,8 @@ fun LoginScreen(viewModel: LoginViewModel, onLoggedIn: () -> Unit) {
             LoginField(
                 value = state.serverUrl,
                 onValueChange = viewModel::onServerUrlChange,
-                label = "URL du serveur",
-                placeholder = "http://exemple.com:8080",
+                label = tr(R.string.server_url),
+                placeholder = tr(R.string.server_placeholder),
                 keyboardType = KeyboardType.Uri,
                 onNext = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) },
             )
@@ -114,7 +116,7 @@ fun LoginScreen(viewModel: LoginViewModel, onLoggedIn: () -> Unit) {
             LoginField(
                 value = state.username,
                 onValueChange = viewModel::onUsernameChange,
-                label = "Identifiant",
+                label = tr(R.string.username),
                 leading = { Icon(Icons.Filled.Person, contentDescription = null) },
                 onNext = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) },
             )
@@ -122,14 +124,14 @@ fun LoginScreen(viewModel: LoginViewModel, onLoggedIn: () -> Unit) {
             LoginField(
                 value = state.password,
                 onValueChange = viewModel::onPasswordChange,
-                label = "Mot de passe",
+                label = tr(R.string.password),
                 leading = { Icon(Icons.Filled.Lock, contentDescription = null) },
                 keyboardType = KeyboardType.Password,
                 imeAction = ImeAction.Done,
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 trailing = {
                     TextButton(onClick = { showPassword = !showPassword }) {
-                        Text(if (showPassword) "Masquer" else "Afficher", color = IptvColors.TextSecondary)
+                        Text(if (showPassword) tr(R.string.hide) else tr(R.string.show), color = IptvColors.TextSecondary)
                     }
                 },
                 onDone = {
@@ -153,7 +155,7 @@ fun LoginScreen(viewModel: LoginViewModel, onLoggedIn: () -> Unit) {
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Garder ce service sur mon compte Zynora pour le retrouver après une déconnexion ou sur un autre appareil",
+                        tr(R.string.keep_on_account),
                         style = MaterialTheme.typography.bodyMedium,
                         color = IptvColors.TextSecondary,
                     )
@@ -190,7 +192,7 @@ fun LoginScreen(viewModel: LoginViewModel, onLoggedIn: () -> Unit) {
                         modifier = Modifier.size(22.dp),
                     )
                 } else {
-                    Text("SE CONNECTER", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text(tr(R.string.sign_in_caps), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
             }
             if (BuildConfig.DEMO) {
@@ -203,19 +205,19 @@ fun LoginScreen(viewModel: LoginViewModel, onLoggedIn: () -> Unit) {
                     enabled = !state.isLoading,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Ouvrir le catalogue de démonstration", color = IptvColors.TextPrimary)
+                    Text(tr(R.string.open_demo), color = IptvColors.TextPrimary)
                 }
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "Astuce : tu peux aussi coller ton lien M3U complet dans le champ URL.",
+                text = tr(R.string.m3u_tip),
                 style = MaterialTheme.typography.bodyMedium,
                 color = IptvColors.TextSecondary,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "Zynora ne fournit aucune chaîne ni aucun contenu. Utilise uniquement un service auquel tu as légalement accès.",
+                text = tr(R.string.login_disclaimer),
                 style = MaterialTheme.typography.bodySmall,
                 color = IptvColors.TextSecondary,
                 textAlign = TextAlign.Center,

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.R
 import com.misterwhite.iptvsmart.data.xtream.Category
 import com.misterwhite.iptvsmart.ui.theme.IptvColors
@@ -247,7 +248,7 @@ fun CategoryChips(
     categories: List<Category>,
     selectedId: String?,
     onSelect: (String?) -> Unit,
-    allLabel: String = "Tout",
+    allLabel: String = tr(R.string.all),
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -298,7 +299,7 @@ fun ErrorBox(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onRetry) { Text("Réessayer") }
+            Button(onClick = onRetry) { Text(tr(R.string.retry)) }
         }
     }
 }

@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.xtream.MovieDetails
 import com.misterwhite.iptvsmart.ui.components.ErrorBox
 import com.misterwhite.iptvsmart.ui.components.LoadingBox
@@ -58,7 +60,7 @@ fun MovieDetailScreen(
                     )
                     Column(Modifier.padding(16.dp)) {
                         PlayButton(
-                            if (progress != null && progress > 0.02f) "REPRENDRE" else "LECTURE",
+                            if (progress != null && progress > 0.02f) tr(R.string.resume_caps) else tr(R.string.play_caps),
                             onClick = { onPlay(d) },
                         )
                         if (progress != null && progress > 0.02f) {
@@ -72,10 +74,10 @@ fun MovieDetailScreen(
                             Text(d.plot, style = MaterialTheme.typography.bodyLarge)
                             Spacer(Modifier.height(14.dp))
                         }
-                        InfoLine("Genre", d.genre)
-                        InfoLine("Réalisation", d.director)
-                        InfoLine("Avec", d.cast)
-                        InfoLine("Sortie", d.releaseDate)
+                        InfoLine(tr(R.string.genre), d.genre)
+                        InfoLine(tr(R.string.director), d.director)
+                        InfoLine(tr(R.string.cast_members), d.cast)
+                        InfoLine(tr(R.string.release_date), d.releaseDate)
                     }
                 }
             }

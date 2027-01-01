@@ -1,5 +1,7 @@
 package com.misterwhite.iptvsmart.ui.login
 
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.BuildConfig
 
 import androidx.lifecycle.ViewModel
@@ -99,7 +101,7 @@ class LoginViewModel(
             } catch (e: XtreamException) {
                 _state.update { it.copy(isLoading = false, error = e.message) }
             } catch (e: Exception) {
-                _state.update { it.copy(isLoading = false, error = "Erreur inattendue : ${e.message}") }
+                _state.update { it.copy(isLoading = false, error = tr(R.string.error_unexpected, e.message.orEmpty())) }
             }
         }
     }

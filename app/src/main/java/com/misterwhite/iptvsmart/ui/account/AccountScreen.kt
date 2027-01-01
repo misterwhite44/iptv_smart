@@ -49,6 +49,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.account.Legal
 import com.misterwhite.iptvsmart.ui.components.ZynoraLogo
 import com.misterwhite.iptvsmart.ui.login.LoginField
@@ -90,9 +92,9 @@ fun AccountScreen(viewModel: AccountViewModel) {
             Spacer(Modifier.height(8.dp))
             Text(
                 text = when (state.mode) {
-                    AccountMode.SIGN_IN -> "Connecte-toi à ton compte Zynora"
-                    AccountMode.SIGN_UP -> "Crée ton compte Zynora"
-                    AccountMode.RESET -> "Entre ton adresse : tu recevras un lien pour changer ton mot de passe"
+                    AccountMode.SIGN_IN -> tr(R.string.account_sign_in_hint)
+                    AccountMode.SIGN_UP -> tr(R.string.account_sign_up_hint)
+                    AccountMode.RESET -> tr(R.string.account_reset_hint)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = IptvColors.TextSecondary,
@@ -110,12 +112,12 @@ fun AccountScreen(viewModel: AccountViewModel) {
                 ) {
                     Text("G", color = IptvColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.size(12.dp))
-                    Text("Continuer avec Google", color = IptvColors.TextPrimary, style = MaterialTheme.typography.labelLarge)
+                    Text(tr(R.string.continue_with_google), color = IptvColors.TextPrimary, style = MaterialTheme.typography.labelLarge)
                 }
                 Spacer(Modifier.height(20.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     HorizontalDivider(Modifier.weight(1f), color = IptvColors.SurfaceHigh)
-                    Text("ou", color = IptvColors.TextSecondary, modifier = Modifier.padding(horizontal = 12.dp))
+                    Text(tr(R.string.or), color = IptvColors.TextSecondary, modifier = Modifier.padding(horizontal = 12.dp))
                     HorizontalDivider(Modifier.weight(1f), color = IptvColors.SurfaceHigh)
                 }
                 Spacer(Modifier.height(20.dp))
@@ -124,7 +126,7 @@ fun AccountScreen(viewModel: AccountViewModel) {
             LoginField(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,
-                label = "Adresse email",
+                label = tr(R.string.email),
                 keyboardType = KeyboardType.Email,
                 imeAction = if (state.mode == AccountMode.RESET) ImeAction.Done else ImeAction.Next,
                 leading = { Icon(Icons.Filled.Email, contentDescription = null) },
@@ -136,14 +138,14 @@ fun AccountScreen(viewModel: AccountViewModel) {
                 LoginField(
                     value = state.password,
                     onValueChange = viewModel::onPasswordChange,
-                    label = if (state.mode == AccountMode.SIGN_UP) "Mot de passe (6 caractères minimum)" else "Mot de passe",
+                    label = if (state.mode == AccountMode.SIGN_UP) tr(R.string.password_min) else tr(R.string.password),
                     leading = { Icon(Icons.Filled.Lock, contentDescription = null) },
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                     visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                     trailing = {
                         TextButton(onClick = { showPassword = !showPassword }) {
-                            Text(if (showPassword) "Masquer" else "Afficher", color = IptvColors.TextSecondary)
+                            Text(if (showPassword) tr(R.string.hide) else tr(R.string.show), color = IptvColors.TextSecondary)
                         }
                     },
                     onDone = submit,
@@ -172,9 +174,9 @@ fun AccountScreen(viewModel: AccountViewModel) {
                 } else {
                     Text(
                         when (state.mode) {
-                            AccountMode.SIGN_IN -> "SE CONNECTER"
-                            AccountMode.SIGN_UP -> "CRÉER MON COMPTE"
-                            AccountMode.RESET -> "ENVOYER LE LIEN"
+                            AccountMode.SIGN_IN -> tr(R.string.sign_in_caps)
+                            AccountMode.SIGN_UP -> tr(R.string.create_account_caps)
+                            AccountMode.RESET -> tr(R.string.send_link_caps)
                         },
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
@@ -186,20 +188,20 @@ fun AccountScreen(viewModel: AccountViewModel) {
             when (state.mode) {
                 AccountMode.SIGN_IN -> {
                     TextButton(onClick = { viewModel.setMode(AccountMode.RESET) }) {
-                        Text("Mot de passe oublié ?", color = IptvColors.TextSecondary)
+                        Text(tr(R.string.forgot_password), color = IptvColors.TextSecondary)
                     }
                     TextButton(onClick = { viewModel.setMode(AccountMode.SIGN_UP) }) {
-                        Text("Pas encore de compte ? Créer un compte", color = IptvColors.AccentBright)
+                        Text(tr(R.string.no_account_yet), color = IptvColors.AccentBright)
                     }
                 }
                 AccountMode.SIGN_UP, AccountMode.RESET -> TextButton(onClick = { viewModel.setMode(AccountMode.SIGN_IN) }) {
-                    Text("J'ai déjà un compte : me connecter", color = IptvColors.AccentBright)
+                    Text(tr(R.string.already_account), color = IptvColors.AccentBright)
                 }
             }
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = { uriHandler.openUri(Legal.PRIVACY_POLICY_URL) }) {
                 Text(
-                    "En continuant, tu acceptes la politique de confidentialité",
+                    tr(R.string.accept_privacy),
                     color = IptvColors.TextSecondary,
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center,

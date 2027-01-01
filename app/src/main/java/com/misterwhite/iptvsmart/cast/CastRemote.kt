@@ -76,6 +76,8 @@ import com.google.android.gms.cast.MediaMetadata
 import com.google.android.gms.cast.MediaSeekOptions
 import com.google.android.gms.cast.TextTrackStyle
 import com.google.android.gms.cast.framework.CastSession
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.player.PlayQueue
 import com.misterwhite.iptvsmart.player.PlayerActivity
 import com.misterwhite.iptvsmart.ui.theme.IptvColors
@@ -249,7 +251,7 @@ fun CastRemoteScreen(
             // Barre du haut : réduire, appareil, bouton Cast.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Réduire", tint = Color.White, modifier = Modifier.size(32.dp))
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = tr(R.string.minimize), tint = Color.White, modifier = Modifier.size(32.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 castButton()
@@ -288,7 +290,7 @@ fun CastRemoteScreen(
 
             if (isLive) {
                 Text(
-                    "EN DIRECT",
+                    tr(R.string.live_caps),
                     color = Color.White,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier
@@ -315,7 +317,7 @@ fun CastRemoteScreen(
                 Icon(Icons.Filled.CastConnected, contentDescription = null, tint = IptvColors.AccentBright, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "Lecture sur ${s?.deviceName ?: "ta Chromecast"}",
+                    tr(R.string.playing_on, s?.deviceName ?: tr(R.string.your_chromecast)),
                     color = IptvColors.AccentBright,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
@@ -343,11 +345,11 @@ fun CastRemoteScreen(
             ) {
                 RemoteButton(
                     Icons.Filled.SkipPrevious,
-                    if (isLive) "Chaîne précédente" else "Précédent",
+                    if (isLive) tr(R.string.previous_channel) else tr(R.string.previous),
                     enabled = hasPrevious,
                     onClick = onPrevious,
                 )
-                if (!isLive) RemoteButton(Icons.Filled.Replay10, "Reculer de 10 secondes") { CastRemote.seekBy(context, -10_000) }
+                if (!isLive) RemoteButton(Icons.Filled.Replay10, tr(R.string.rewind_10)) { CastRemote.seekBy(context, -10_000) }
                 Box(
                     Modifier
                         .size(76.dp)
@@ -359,15 +361,15 @@ fun CastRemoteScreen(
                     val playing = s?.isPlaying == true || s?.isBuffering == true
                     Icon(
                         if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (playing) "Pause" else "Lecture",
+                        contentDescription = if (playing) tr(R.string.pause) else tr(R.string.play),
                         tint = IptvColors.Background,
                         modifier = Modifier.size(44.dp),
                     )
                 }
-                if (!isLive) RemoteButton(Icons.Filled.Forward10, "Avancer de 10 secondes") { CastRemote.seekBy(context, 10_000) }
+                if (!isLive) RemoteButton(Icons.Filled.Forward10, tr(R.string.forward_10)) { CastRemote.seekBy(context, 10_000) }
                 RemoteButton(
                     Icons.Filled.SkipNext,
-                    if (isLive) "Chaîne suivante" else "Suivant",
+                    if (isLive) tr(R.string.next_channel) else tr(R.string.next),
                     enabled = hasNext,
                     onClick = onNext,
                 )
@@ -393,7 +395,7 @@ fun CastRemoteScreen(
                         )
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text(if (on) "Sous-titres français : activés" else "Sous-titres français : désactivés", color = Color.White)
+                    Text(if (on) tr(R.string.french_subs_on) else tr(R.string.french_subs_off), color = Color.White)
                 }
             }
 
@@ -402,7 +404,7 @@ fun CastRemoteScreen(
             OutlinedButton(onClick = { CastRemote.stop(context) }) {
                 Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Arrêter la diffusion", color = Color.White)
+                Text(tr(R.string.stop_casting), color = Color.White)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -455,7 +457,7 @@ private fun VolumeBar(volume: Float, onVolume: (Float) -> Unit) {
     var dragging by remember { mutableStateOf<Float?>(null) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onVolume(volume - 0.05f) }) {
-            Icon(Icons.AutoMirrored.Filled.VolumeDown, contentDescription = "Baisser le volume", tint = Color.White)
+            Icon(Icons.AutoMirrored.Filled.VolumeDown, contentDescription = tr(R.string.volume_down), tint = Color.White)
         }
         Slider(
             value = dragging ?: volume,
@@ -468,7 +470,7 @@ private fun VolumeBar(volume: Float, onVolume: (Float) -> Unit) {
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = { onVolume(volume + 0.05f) }) {
-            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Monter le volume", tint = Color.White)
+            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = tr(R.string.volume_up), tint = Color.White)
         }
     }
 }
@@ -546,7 +548,7 @@ fun MiniCastBar(modifier: Modifier = Modifier) {
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        "Lecture sur ${current.deviceName ?: "ta Chromecast"}",
+                        tr(R.string.playing_on, current.deviceName ?: tr(R.string.your_chromecast)),
                         color = IptvColors.AccentBright,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
@@ -557,13 +559,13 @@ fun MiniCastBar(modifier: Modifier = Modifier) {
                     val playing = current.isPlaying || current.isBuffering
                     Icon(
                         if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (playing) "Pause" else "Lecture",
+                        contentDescription = if (playing) tr(R.string.pause) else tr(R.string.play),
                         tint = Color.White,
                         modifier = Modifier.size(32.dp),
                     )
                 }
                 IconButton(onClick = { CastRemote.stop(context) }) {
-                    Icon(Icons.Filled.Close, contentDescription = "Arrêter la diffusion", tint = IptvColors.TextSecondary)
+                    Icon(Icons.Filled.Close, contentDescription = tr(R.string.stop_casting), tint = IptvColors.TextSecondary)
                 }
             }
         }

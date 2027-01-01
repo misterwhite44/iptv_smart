@@ -3,6 +3,8 @@ package com.misterwhite.iptvsmart.ui.account
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.account.AccountException
 import com.misterwhite.iptvsmart.data.account.AccountRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +48,7 @@ class AccountViewModel(private val account: AccountRepository) : ViewModel() {
                 AccountMode.RESET -> {
                     account.sendPasswordReset(s.email)
                     _state.update {
-                        it.copy(mode = AccountMode.SIGN_IN, info = "Email envoyé : suis le lien pour choisir un nouveau mot de passe.")
+                        it.copy(mode = AccountMode.SIGN_IN, info = tr(R.string.reset_email_sent))
                     }
                 }
             }

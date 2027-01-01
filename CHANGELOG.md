@@ -18,6 +18,12 @@ remplacé tout seul par le numéro de la version et sa date.
 Le lien de téléchargement habituel ne change pas :
 https://github.com/misterwhite44/iptv_smart/releases/download/latest/Zynora.apk
 
+## Prochaine version
+- Profil > Langue : l'appli peut s'afficher en anglais, français, espagnol ou
+  portugais. Le choix est gardé au redémarrage. Tant que rien n'est choisi,
+  l'appli suit la langue du téléphone (anglais si elle n'est pas proposée).
+  Les noms de chaînes, films et séries restent ceux du fournisseur.
+
 ## 0.1.78 — 11/11/2026
 - « En cours » et l'historique du Profil : un appui long ouvre la fiche du
   film ou de la série (pour choisir un autre épisode, par exemple). Le tap

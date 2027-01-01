@@ -2,6 +2,8 @@ package com.misterwhite.iptvsmart.ui.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.misterwhite.iptvsmart.R
+import com.misterwhite.iptvsmart.tr
 import com.misterwhite.iptvsmart.data.CatalogRepository
 import com.misterwhite.iptvsmart.data.xtream.MovieDetails
 import com.misterwhite.iptvsmart.data.xtream.SeriesDetails
@@ -32,9 +34,9 @@ abstract class DetailViewModel<T>(private val loader: suspend () -> T) : ViewMod
             _state.value = try {
                 DetailState.Ready(loader())
             } catch (e: XtreamException) {
-                DetailState.Error(e.message ?: "Erreur inconnue")
+                DetailState.Error(e.message ?: tr(R.string.error_unknown))
             } catch (e: Exception) {
-                DetailState.Error("Erreur inattendue : ${e.message}")
+                DetailState.Error(tr(R.string.error_unexpected, e.message.orEmpty()))
             }
         }
     }
